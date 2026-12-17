@@ -1,0 +1,6 @@
+{
+  "name": "Slideform",
+  "description": "AI presentation generator that turns any topic into structured slide outlines, full deck content, and speaker notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
