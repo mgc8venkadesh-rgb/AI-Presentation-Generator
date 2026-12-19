@@ -85,7 +85,7 @@ export default function App() {
       } catch {
         if (res.status === 404) {
           throw new Error(
-            'API endpoint not found (404). Make sure the app is deployed with its Node.js server running (npm start) and GEMINI_API_KEY configured—static-only hosting cannot handle /api routes.'
+            'API endpoint not found (404). Redeploy this updated version (with /api serverless handlers and server.ts) and make sure GEMINI_API_KEY is set in your host environment.'
           );
         }
         if (!res.ok) {
@@ -96,7 +96,7 @@ export default function App() {
       if (!res.ok) {
         if (res.status === 404 && !data.error) {
           throw new Error(
-            'API endpoint not found (404). Make sure the app is deployed with its Node.js server running (npm start) and GEMINI_API_KEY configured—static-only hosting cannot handle /api routes.'
+            'API endpoint not found (404). Redeploy this updated version (with /api serverless handlers and server.ts) and make sure GEMINI_API_KEY is set in your host environment.'
           );
         }
         throw new Error(
