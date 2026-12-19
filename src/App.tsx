@@ -83,12 +83,22 @@ export default function App() {
       try {
         data = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : {};
       } catch {
+        if (res.status === 404) {
+          throw new Error(
+            'API endpoint not found (404). Make sure the app is deployed with its Node.js server running (npm start) and GEMINI_API_KEY configured—static-only hosting cannot handle /api routes.'
+          );
+        }
         if (!res.ok) {
           throw new Error(`Request failed (${res.status}). Please try again.`);
         }
         throw new Error('Received an unexpected response from the server.');
       }
       if (!res.ok) {
+        if (res.status === 404 && !data.error) {
+          throw new Error(
+            'API endpoint not found (404). Make sure the app is deployed with its Node.js server running (npm start) and GEMINI_API_KEY configured—static-only hosting cannot handle /api routes.'
+          );
+        }
         throw new Error(
           typeof data.error === 'string' && data.error
             ? data.error

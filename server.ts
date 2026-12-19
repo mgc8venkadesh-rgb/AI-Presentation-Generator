@@ -179,6 +179,12 @@ function mapGeminiError(err: unknown): { status: number; message: string } {
       message: 'Gemini API rate limit reached. Please wait a moment and try again.',
     };
   }
+  if (msg.includes('NOT_FOUND') || msg.includes('404')) {
+    return {
+      status: 502,
+      message: 'The configured Gemini model could not be found. Please check model availability and try again.',
+    };
+  }
   return {
     status: 500,
     message: msg || 'Failed to generate presentation content.',
@@ -246,7 +252,22 @@ function parseJsonResponse(raw: string | undefined): Record<string, unknown> {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
+
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
+      return res.status(400).json({ error: 'Invalid JSON request body.' });
+    }
+    return next(err);
+  });
+
+  app.get('/api/health', (_req, res) => {
+    return res.json({
+      status: 'ok',
+      hasApiKey: Boolean(process.env.GEMINI_API_KEY),
+    });
+  });
 
   app.post('/api/presentations/outline', async (req, res) => {
     try {
@@ -398,6 +419,12 @@ async function startServer() {
       const mapped = mapGeminiError(err);
       return res.status(mapped.status).json({ error: mapped.message });
     }
+  });
+
+  app.all('/api/*', (req, res) => {
+    return res.status(404).json({
+      error: `API route not found: ${req.method} ${req.originalUrl}`,
+    });
   });
 
   if (!isProd) {
